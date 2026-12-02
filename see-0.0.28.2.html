@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>see-0.0.28</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0b0e12;
+  color: #cfe3ff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 44px;
+  background: #3b5998;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  z-index: 20;
+  gap: 6px;
+}
+#ver { font-size: 13px; font-weight: 600; white-space: nowrap; }
+#clockWrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.32);
+  border-radius: 12px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+#clock {
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+#syncBadge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: #2a3a52;
+  color: #9ec0e6;
+  text-transform: uppercase;
+}
+#syncBadge.synced { background: #146c43; color: #d1e7dd; }
+#sw {
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  padding: 4px 8px;
+  font-size: 11px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+#gpsLine {
+  position: fixed;
+  top: 44px; left: 0; right: 0;
+  min-height: 28px;
+  background: #1b2638;
+  color: #9ec0e6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  font-family: ui-monospace, monospace;
+  padding: 4px 8px;
+  z-index: 19;
+  cursor: pointer;
+  border-bottom: 1px solid #24334a;
+}
+#gpsLine.on { background: #0a58ca; color: #fff; }
+main {
+  margin-top: 72px;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+#left {
+  flex: 1 1 auto;
+  min-width: 72px;
+  overflow-y: auto;
+  padding: 8px 8px 160px;
+  background: #0b0e12;
+}
+#splitter {
+  flex: 0 0 12px;
+  width: 12px;
+  background: #2d9bf0;
+  touch-action: none;
+  z-index: 6;
+  cursor: col-resize;
+}
+#right {
+  flex: 0 0 132px;
+  min-width: 72px;
+  overflow-y: auto;
+  padding: 8px 6px 160px;
+  background: #11161f;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#bottomBar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 30;
+  background: #121821;
+  border-top: 1px solid #2d9bf0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 8px 12px;
+}
+.row, .row2 {
+  flex: 1 1 100%;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.row2 { flex-wrap: wrap; }
+#inp {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #2a3a52;
+  background: #0e1520;
+  color: #d7e8ff;
+  padding: 0 10px;
+  font-size: 16px;
+}
+.btn {
+  background: #1c2a41;
+  color: #cfe3ff;
+  border: 1px solid #2a3a52;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.btn:active { transform: scale(0.97); }
+.btn.mint { background: #0a84ff; color: #fff; font-weight: 700; border-color: #0a84ff; }
+.btn.add { background: #198754; color: #fff; border-color: #198754; padding: 8px 14px; font-size: 16px; }
+.btn.warn { background: #664d03; color: #ffecb5; border-color: #997404; }
+.btn.peer { background: #3d2c63; color: #e2d9f3; border-color: #59359a; }
+.item {
+  border-left: 3px solid #2d9bf0;
+  padding: 7px 9px;
+  margin: 7px 0;
+  background: rgba(255, 255, 255, 0.045);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: 14px;
+  line-height: 1.38;
+}
+.item.tx { border-left-color: #20c997; background: rgba(32, 201, 151, 0.08); }
+.hash-line {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  opacity: 0.85;
+  margin-top: 3px;
+}
+.thumb {
+  position: relative;
+  border: 1px solid #2a3a52;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0e1420;
+}
+.thumb img, .thumb video {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  display: block;
+  background: #070a0f;
+}
+.thumb audio { width: 100%; height: 36px; display: block; }
+.meta { font-size: 11px; padding: 4px 6px; overflow-wrap: anywhere; }
+.del {
+  position: absolute;
+  top: 3px; right: 3px;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  border-radius: 10px;
+  padding: 2px 7px;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 2;
+}
+#ts {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #070b12;
+  color: #cfe3ff;
+  overflow-y: auto;
+  padding: 12px 12px 36px;
+}
+.ts-section {
+  border: 1px solid #223047;
+  background: #0c121d;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+.ts-section h4 {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #7ab6ff;
+}
+.btn-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#tslog {
+  max-height: 22vh;
+  overflow-y: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  background: #05080d;
+  border: 1px solid #1e2a3d;
+  border-radius: 8px;
+  padding: 6px;
+  margin-bottom: 10px;
+}
+textarea {
+  width: 100%;
+  min-height: 68px;
+  background: #05080d;
+  color: #d7e8ff;
+  border: 1px solid #2a3a52;
+  border-radius: 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  padding: 6px;
+  margin-top: 6px;
+}
+.filepick { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+#jserr {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  background: #842029;
+  color: #fff;
+  padding: 8px;
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+#qrWrap {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  background: #fff;
+  color: #000;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+#qrCanvas { max-width: 100%; height: auto; image-rendering: pixelated; }
+#scanWrap {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  background: #000;
+  padding: 8px;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+#scanVid { width: 100%; max-height: 240px; border-radius: 6px; }
+.tx-card {
+  border: 1px solid #20c997;
+  background: #0b221c;
+  padding: 8px;
+  border-radius: 8px;
+  margin: 6px 0;
+  font-size: 12px;
+}
+html.light body, html.light #left { background: #f4f7fb; color: #15202b; }
+html.light #right { background: #e8eef7; color: #15202b; }
+html.light #bottomBar { background: #eef2f7; }
+html.light .btn { background: #fff; color: #15202b; border-color: #cbd5e1; }
+html.light .btn.mint { background: #0a84ff; color: #fff; }
+html.light .btn.add { background: #198754; color: #fff; }
+html.light #inp, html.light textarea { background: #fff; color: #15202b; }
+html.light .item { background: rgba(0, 0, 0, 0.04); }
+a { color: #7ab6ff; }
+</style>
+</head>
+<body>
+
+<header>
+  <div id="ver">see-0.0.28</div>
+  <div id="clockWrap" title="Tap for Tools &amp; Mesh">
+    <div id="clock">0000-00-00 00:00:00.000</div>
+    <span id="syncBadge">CRYSTAL</span>
+  </div>
+  <button type="button" id="sw">SWITCH</button>
+</header>
+
+<div id="gpsLine">SHELL OK &middot; tap for GPS + Compass &middot; tap clock for Tools</div>
+
+<main>
+  <div id="left">
+    <div id="chain">
+      <div class="item" id="initialHint">
+        <b>see-0.0.28</b> &mdash; Zero-dependency offline evidence &amp; Solar Day ledger (M0=0 &middot; k1m=0 &middot; AGPL-3.0).<br>
+        First note becomes the archive title. Prefix <code>PAY 0.25 memo</code> to propose a co-signed Solar Day exchange. Photos, audio, and video attach on the right.
+      </div>
+    </div>
+  </div>
+  <div id="splitter"></div>
+  <div id="right"></div>
+</main>
+
+<div id="bottomBar">
+  <div class="row">
+    <label for="fi" class="btn">OPEN</label>
+    <input id="fi" class="filepick" type="file" multiple accept="*/*">
+    <input id="inp" placeholder="WHO / WHAT / WHERE or PAY 0.25 ..." autocomplete="off" enterkeyhint="send">
+    <button type="button" class="btn add" id="addBtn" title="Add Note">+</button>
+  </div>
+  <div class="row2">
+    <button type="button" class="btn" id="roomBtn">ROOM (0)</button>
+    <button type="button" class="btn" id="wipe">WIPE</button>
+    <button type="button" class="btn" id="full">FULL</button>
+    <button type="button" class="btn mint" id="mint">MINT</button>
+  </div>
+</div>
+
+<div id="ts">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <h3 style="margin:0;">s.e.e. Tools &amp; Mesh Control</h3>
+    <button type="button" class="btn" id="tsClose">CLOSE</button>
+  </div>
+  <div id="tslog"></div>
+
+  <div class="ts-section">
+    <h4>1. Sensors, Time Sync &amp; Identity</h4>
+    <div class="btn-grid">
+      <button type="button" class="btn" id="tsGps">ENABLE GPS</button>
+      <button type="button" class="btn" id="tsCompass">ENABLE COMPASS</button>
+      <button type="button" class="btn" id="tsSyncUtc">SYNC UTC</button>
+      <button type="button" class="btn" id="tsOpen">OPEN FILES / ZIP</button>
+    </div>
+    <div id="idReadout" class="hash-line">Node PubKey: initializing...</div>
+  </div>
+
+  <div class="ts-section">
+    <h4>2. Cryptographic Verification &amp; Storage</h4>
+    <div class="btn-grid">
+      <button type="button" class="btn" id="verifyHash">VERIFY HASH</button>
+      <button type="button" class="btn" id="genHash">PREVIEW NEXT HASH</button>
+      <button type="button" class="btn warn" id="pruneNotes">PRUNE NOTES (KEEP HASH)</button>
+      <button type="button" class="btn" id="tsBlob">STANDALONE BLOB</button>
+    </div>
+    <p style="font-size:11px;margin:4px 0 0 0;opacity:0.8;">
+      Chain links monotonic sequence, 3-digit UTC ms, GPS, compass bearing, and file SHA-256 digests back to GENESIS.
+    </p>
+  </div>
+
+  <div class="ts-section">
+    <h4>3. 4-Tier Offline Android &harr; iOS WebRTC Mesh</h4>
+    <div class="btn-grid">
+      <button type="button" class="btn warn" id="unlockLanBtn">1. UNLOCK LAN IP</button>
+      <button type="button" class="btn peer" id="createRoom">2. CREATE OFFER</button>
+      <button type="button" class="btn peer" id="joinRoom">3. JOIN OFFER</button>
+      <button type="button" class="btn peer" id="acceptAnswer">4. ACCEPT ANSWER</button>
+    </div>
+    <div class="btn-grid">
+      <button type="button" class="btn" id="showQrBtn">SHOW QR</button>
+      <button type="button" class="btn" id="scanQrBtn">SCAN QR (CAM)</button>
+      <button type="button" class="btn" id="shareTokenBtn">SHARE LINK (WHATSAPP)</button>
+      <button type="button" class="btn" id="copySdp">COPY TOKEN</button>
+    </div>
+    <div class="btn-grid">
+      <button type="button" class="btn add" id="sendPeerBtn">BROADCAST NOTE TO MESH</button>
+      <button type="button" class="btn warn" id="exportProposalBtn">EXPORT AIR-GAP TX ZIP</button>
+    </div>
+
+    <div id="qrWrap">
+      <canvas id="qrCanvas" width="260" height="260"></canvas>
+      <div id="qrLabel" style="font-size:11px;margin-top:6px;text-align:center;word-break:break-all;"></div>
+      <button type="button" class="btn" id="closeQrBtn" style="margin-top:6px;">HIDE QR</button>
+    </div>
+
+    <div id="scanWrap">
+      <video id="scanVid" playsinline muted></video>
+      <div id="scanStatus" style="font-size:11px;color:#fff;margin-top:4px;">Point camera at peer QR code...</div>
+      <button type="button" class="btn" id="stopScanBtn" style="margin-top:6px;">STOP CAMERA</button>
+    </div>
+
+    <div id="incomingTxBox"></div>
+
+    <textarea id="sdpOut" readonly placeholder="Compressed Offer/Answer link or token appears here..."></textarea>
+    <textarea id="sdpIn" placeholder="Paste peer's Offer/Answer link or raw SDP here..."></textarea>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var VER = "see-0.0.28";
+  var ICE_SERVERS = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" }
+  ];
+
+  // =========================================================================
+  // MODULE 1: ERROR GUARD & SAFE STORAGE
+  // =========================================================================
+  window.onerror = function (msg, src, line) {
+    var p = document.getElementById("jserr");
+    if (!p) {
+      p = document.createElement("pre");
+      p.id = "jserr";
+      document.body.appendChild(p);
+    }
+    p.textContent = "JS ERR line " + line + ": " + msg;
+  };
+
+  function safeSetItem(key, val) {
+    try {
+      localStorage.setItem(key, val);
+      return true;
+    } catch (err) {
+      logMsg("STORAGE WARNING (" + key + "): " + err.message + " - use PRUNE NOTES");
+      return false;
+    }
+  }
+
+  function safeGetItem(key, fallback) {
+    try {
+      var v = localStorage.getItem(key);
+      return v !== null ? v : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  // =========================================================================
+  // MODULE 2: CRYSTAL-LOCKED 3-DIGIT MILLISECOND TIMECODE (LOCAL + UTC)
+  // =========================================================================
+  var clockEl = document.getElementById("clock");
+  var syncBadgeEl = document.getElementById("syncBadge");
+  var clockOffsetMs = Number(safeGetItem("see_clock_offset", safeGetItem("see_utc_offset", "0"))) || 0;
+  var anchorUtcMs = Date.now() + clockOffsetMs;
+  var anchorPerfMs = performance.now();
+  var utcSynced = false;
+
+  function trueNowMs() {
+    return Math.round(anchorUtcMs + (performance.now() - anchorPerfMs));
+  }
+
+  function updateSyncBadge() {
+    if (syncBadgeEl) {
+      syncBadgeEl.textContent = utcSynced ? "UTC SYNCED" : "CRYSTAL";
+      syncBadgeEl.classList.toggle("synced", utcSynced);
+    }
+  }
+
+  function reAnchorClock(offsetMs, isLiveSynced) {
+    clockOffsetMs = offsetMs;
+    anchorUtcMs = Date.now() + clockOffsetMs;
+    anchorPerfMs = performance.now();
+    utcSynced = !!isLiveSynced;
+    safeSetItem("see_clock_offset", String(clockOffsetMs));
+    safeSetItem("see_utc_offset", String(clockOffsetMs));
+    updateSyncBadge();
+  }
+
+  async function syncUtc() {
+    try {
+      var t0 = performance.now();
+      var target = window.location.protocol.startsWith("http")
+        ? window.location.href.split("#")[0]
+        : "https://github.io";
+      var res = await fetch(target, { method: "HEAD", cache: "no-store" });
+      var dateHdr = res.headers.get("Date");
+      if (dateHdr) {
+        var rtt = performance.now() - t0;
+        var serverMs = Date.parse(dateHdr) + Math.round(rtt / 2);
+        if (!isNaN(serverMs)) {
+          reAnchorClock(serverMs - Date.now(), true);
+          logMsg("UTC synced via authoritative Date header (offset " + clockOffsetMs + "ms, RTT " + Math.round(rtt) + "ms)");
+          return;
+        }
+      }
+    } catch (e) {}
+    updateSyncBadge();
+    logMsg("Offline mode; crystal anchor active (offset " + clockOffsetMs + "ms)");
+  }
+
+  function z2(n) { return String(n).padStart(2, "0"); }
+  function z3(n) { return String(n).padStart(3, "0"); }
+
+  function formatUtcTimecode(ms) {
+    var d = new Date(ms);
+    return z2(d.getUTCHours()) + ":" + z2(d.getUTCMinutes()) + ":" + z2(d.getUTCSeconds()) + "." + z3(d.getUTCMilliseconds()) + "Z";
+  }
+
+  function formatLocalDateTimecode(ms) {
+    var d = new Date(ms);
+    var yr = d.getFullYear();
+    var mo = z2(d.getMonth() + 1);
+    var dy = z2(d.getDate());
+    var hr = z2(d.getHours());
+    var mn = z2(d.getMinutes());
+    var sc = z2(d.getSeconds());
+    var ml = z3(d.getMilliseconds());
+    return yr + "-" + mo + "-" + dy + " " + hr + ":" + mn + ":" + sc + "." + ml;
+  }
+
+  function tickClock() {
+    if (clockEl) {
+      clockEl.textContent = formatLocalDateTimecode(trueNowMs());
+    }
+    requestAnimationFrame(tickClock);
+  }
+
+  // =========================================================================
+  // MODULE 3: GPS & COMPASS BEARING TELEMETRY
+  // =========================================================================
+  var gpsLine = document.getElementById("gpsLine");
+  var curGpsVal = "";
+  var bestAcc = Infinity;
+  var watchId = null;
+  var gpsActive = false;
+  var curHeadingDeg = null;
+  var curCardinal = "";
+  var compassActive = false;
+
+  function degToCardinal(deg) {
+    var dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+    var idx = Math.round(((deg % 360) / 45)) % 8;
+    return dirs[idx];
+  }
+
+  function updateTelemetryBar() {
+    var parts = [];
+    if (curGpsVal) parts.push("GPS " + curGpsVal + " (+/-" + Math.round(bestAcc) + "m)");
+    if (curHeadingDeg !== null) parts.push("HDG " + curHeadingDeg.toFixed(1) + " deg " + curCardinal);
+    if (peers && peers.size > 0) parts.push("MESH:" + peers.size);
+    if (parts.length > 0) {
+      gpsLine.textContent = parts.join(" | ");
+      gpsLine.classList.add("on");
+    }
+  }
+
+  function enableGps() {
+    if (!navigator.geolocation) {
+      logMsg("Geolocation API unavailable");
+      return;
+    }
+    gpsActive = true;
+    function apply(pos) {
+      var acc = pos.coords.accuracy;
+      var v = pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
+      if (!curGpsVal || acc <= 50 || (acc <= bestAcc && bestAcc > 50)) {
+        curGpsVal = v;
+        bestAcc = Math.min(bestAcc, acc);
+      }
+      updateTelemetryBar();
+    }
+    navigator.geolocation.getCurrentPosition(
+      apply,
+      function (err) { logMsg("GPS error: " + err.message); },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+    );
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = navigator.geolocation.watchPosition(
+      apply,
+      function () {},
+      { enableHighAccuracy: true, maximumAge: 5000 }
+    );
+    logMsg("GPS listener active");
+  }
+
+  function handleOrientation(ev) {
+    var heading = null;
+    if (typeof ev.webkitCompassHeading === "number" && !isNaN(ev.webkitCompassHeading)) {
+      heading = ev.webkitCompassHeading;
+    } else if (typeof ev.alpha === "number" && ev.alpha !== null) {
+      heading = (360 - ev.alpha) % 360;
+    }
+    if (heading !== null) {
+      curHeadingDeg = (heading + 360) % 360;
+      curCardinal = degToCardinal(curHeadingDeg);
+      updateTelemetryBar();
+    }
+  }
+
+  async function enableCompass() {
+    if (compassActive) return;
+    try {
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        var perm = await DeviceOrientationEvent.requestPermission();
+        if (perm !== "granted") {
+          logMsg("Compass permission denied");
+          return;
+        }
+      }
+      window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+      window.addEventListener("deviceorientation", handleOrientation, true);
+      compassActive = true;
+      logMsg("Compass bearing listener enabled");
+    } catch (err) {
+      logMsg("Compass error: " + err.message);
+    }
+  }
+
+  function currentBearingStr() {
+    return curHeadingDeg !== null ? (curHeadingDeg.toFixed(1) + " deg " + curCardinal) : "";
+  }
+
+  // =========================================================================
+  // MODULE 4: CRYPTOGRAPHY, ECDSA IDENTITY & CANONICAL HASH CHAINING
+  // =========================================================================
+  var nodeKeyPair = null;
+  var nodePubB64 = "";
+
+  function hex(buf) {
+    return Array.from(new Uint8Array(buf)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  function b64UrlEncode(u8) {
+    var bin = "";
+    for (var i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function b64UrlDecode(str) {
+    var b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bin = atob(b64);
+    var u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+
+  function requireCrypto() {
+    if (!window.crypto || !crypto.subtle) {
+      throw new Error("crypto.subtle requires HTTPS or localhost");
+    }
+  }
+
+  async function sha256Str(str) {
+    requireCrypto();
+    return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)));
+  }
+
+  async function sha256Bytes(u8) {
+    requireCrypto();
+    return hex(await crypto.subtle.digest("SHA-256", u8));
+  }
+
+  async function initNodeIdentity() {
+    try {
+      requireCrypto();
+      var savedPriv = safeGetItem("see_ecdsa_priv", "");
+      var savedPub = safeGetItem("see_ecdsa_pub", "");
+      if (savedPriv && savedPub) {
+        var privJwk = JSON.parse(savedPriv);
+        var pubJwk = JSON.parse(savedPub);
+        var privKey = await crypto.subtle.importKey("jwk", privJwk, { name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]);
+        var pubKey = await crypto.subtle.importKey("jwk", pubJwk, { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"]);
+        nodeKeyPair = { privateKey: privKey, publicKey: pubKey };
+        var rawPub = await crypto.subtle.exportKey("raw", pubKey);
+        nodePubB64 = b64UrlEncode(new Uint8Array(rawPub));
+      } else {
+        nodeKeyPair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+        var exportedPriv = await crypto.subtle.exportKey("jwk", nodeKeyPair.privateKey);
+        var exportedPub = await crypto.subtle.exportKey("jwk", nodeKeyPair.publicKey);
+        safeSetItem("see_ecdsa_priv", JSON.stringify(exportedPriv));
+        safeSetItem("see_ecdsa_pub", JSON.stringify(exportedPub));
+        var rawNewPub = await crypto.subtle.exportKey("raw", nodeKeyPair.publicKey);
+        nodePubB64 = b64UrlEncode(new Uint8Array(rawNewPub));
+      }
+      var idEl = document.getElementById("idReadout");
+      if (idEl) idEl.textContent = "Node PubKey (ECDSA-P256): " + nodePubB64.slice(0, 24) + "...";
+    } catch (err) {
+      logMsg("ECDSA identity fallback (non-HTTPS): " + err.message);
+    }
+  }
+
+  async function signPayload(text) {
+    if (!nodeKeyPair || !nodeKeyPair.privateKey) return "";
+    var sigBuf = await crypto.subtle.sign(
+      { name: "ECDSA", hash: { name: "SHA-256" } },
+      nodeKeyPair.privateKey,
+      new TextEncoder().encode(text)
+    );
+    return b64UrlEncode(new Uint8Array(sigBuf));
+  }
+
+  async function verifySignature(pubB64, sigB64, text) {
+    if (!pubB64 || !sigB64) return false;
+    try {
+      var pubRaw = b64UrlDecode(pubB64);
+      var pubKey = await crypto.subtle.importKey("raw", pubRaw, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      var sigBytes = b64UrlDecode(sigB64);
+      return await crypto.subtle.verify(
+        { name: "ECDSA", hash: { name: "SHA-256" } },
+        pubKey,
+        sigBytes,
+        new TextEncoder().encode(text)
+      );
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function goldOf(hashHex) {
+    var strength = parseInt(hashHex.slice(0, 2), 16);
+    var assay = (parseInt(hashHex.slice(0, 8), 16) / 0xFFFFFFFF).toFixed(4);
+    return {
+      strength: strength,
+      pct: (strength / 255 * 100).toFixed(1),
+      high: strength >= 128,
+      assayGrams: assay
+    };
+  }
+
+  // =========================================================================
+  // MODULE 5: STATE, NOTES, MEDIA & SOLAR DAY LEDGER
+  // =========================================================================
+  var chainEl = document.getElementById("chain");
+  var rightEl = document.getElementById("right");
+  var tslogEl = document.getElementById("tslog");
+  var items = [];
+  var evs = [];
+  var pendingTxProposal = null;
+  var light = false;
+
+  function logMsg(m) {
+    var d = document.createElement("div");
+    d.textContent = "[" + formatUtcTimecode(trueNowMs()) + "] " + String(m);
+    tslogEl.appendChild(d);
+    tslogEl.scrollTop = tslogEl.scrollHeight;
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function buildCanonicalChainStr(prevHash) {
+    var p = prevHash != null ? prevHash : safeGetItem("see_prev", "GENESIS");
+    var a = items.map(function (i, idx) {
+      var seq = i.seq || (idx + 1);
+      return seq + "|" + i.ts + "|" + i.t + "|" + (i.gps || "") + "|" + (i.hdg || "");
+    }).join("||");
+    var b = evs.map(function (e) {
+      return e.name + "|" + (e.size || 0) + "|" + e.ts + "|" + (e.gps || "") + "|" + (e.hdg || "") + "|" + (e.sha || "");
+    }).join("||");
+    return a + "||" + b + "||" + p + "||" + (curGpsVal || "") + "||" + VER;
+  }
+
+  function dropHint() {
+    var h = document.getElementById("initialHint");
+    if (h) h.remove();
+  }
+
+  function paintNote(obj) {
+    var div = document.createElement("div");
+    div.className = "item" + (obj.tx ? " tx" : "");
+    var header = document.createElement("div");
+    var b = document.createElement("b");
+    b.textContent = "#" + obj.seq + " | " + formatLocalDateTimecode(obj.ts);
+    header.appendChild(b);
+    div.appendChild(header);
+
+    var body = document.createElement("div");
+    body.textContent = obj.t;
+    div.appendChild(body);
+
+    var metaParts = [];
+    if (obj.gps) metaParts.push("GPS " + obj.gps);
+    if (obj.hdg) metaParts.push("HDG " + obj.hdg);
+    if (obj.tx) {
+      metaParts.push("SOLAR DAY: " + obj.tx.amount + " (= " + Number(obj.tx.amount).toFixed(4) + "g Au parity)");
+      if (obj.tx.sig_b) metaParts.push("CO-SIGNED");
+      else metaParts.push("PROPOSED (AWAITING COUNTER-SIGN)");
+    }
+    if (metaParts.length) {
+      var g = document.createElement("div");
+      g.className = "hash-line";
+      g.textContent = metaParts.join(" | ");
+      div.appendChild(g);
+    }
+    chainEl.appendChild(div);
+    chainEl.parentNode.scrollTop = chainEl.parentNode.scrollHeight;
+  }
+
+  async function addNote(t, extraObj) {
+    dropHint();
+    var ts = trueNowMs();
+    var seq = items.length + 1;
+    var gps = curGpsVal || "";
+    var hdg = currentBearingStr();
+    var obj = {
+      seq: seq,
+      t: t,
+      ts: ts,
+      gps: gps,
+      hdg: hdg
+    };
+    if (extraObj) {
+      for (var k in extraObj) obj[k] = extraObj[k];
+    }
+
+    var payMatch = /^PAY\s+([0-9]+(?:\.[0-9]+)?)\s*(.*)$/i.exec(t.trim());
+    if (payMatch && !obj.tx) {
+      var amt = parseFloat(payMatch[1]);
+      var memo = payMatch[2] || "Solar Day exchange";
+      var prev = safeGetItem("see_prev", "GENESIS");
+      var solarDayStr = new Date(ts).toISOString().slice(0, 10);
+      var corePayload = JSON.stringify({
+        protocol: "SEE-SOLAR-0.1",
+        seq: seq,
+        solar_day: solarDayStr,
+        ts_utc: ts,
+        gps: gps,
+        hdg: hdg,
+        unit: "SOLAR_DAY",
+        amount: amt,
+        memo: memo,
+        from_pub: nodePubB64,
+        from_prev: prev
+      });
+      var sigA = await signPayload(corePayload);
+      obj.tx = {
+        protocol: "SEE-SOLAR-0.1",
+        seq: seq,
+        solar_day: solarDayStr,
+        ts_utc: ts,
+        gps: gps,
+        hdg: hdg,
+        unit: "SOLAR_DAY",
+        amount: amt,
+        memo: memo,
+        from_pub: nodePubB64,
+        from_prev: prev,
+        sig_a: sigA,
+        to_pub: null,
+        to_prev: null,
+        sig_b: null
+      };
+      pendingTxProposal = obj.tx;
+      broadcastMesh({ type: "tx_proposal", tx: obj.tx });
+      logMsg("Created Solar Day proposal (" + amt + " Solar Days) & broadcast to mesh");
+    }
+
+    items.push(obj);
+    paintNote(obj);
+    safeSetItem("see_chain", JSON.stringify(items));
+    return obj;
+  }
+
+  function u8ToBase64(u8) {
+    var binary = "";
+    var chunk = 0x8000;
+    for (var i = 0; i < u8.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function safeName(file, kind) {
+    var base = String(file.name || "file").replace(/[^a-z0-9_.-]/gi, "_").slice(0, 80);
+    return "evidence/" + kind + "_" + trueNowMs() + "_" + base;
+  }
+
+  function cardFor(rec, url) {
+    var div = document.createElement("div");
+    div.className = "thumb";
+    if (url && rec.kind === "img") {
+      var img = document.createElement("img");
+      img.src = url;
+      img.alt = rec.originalName || "";
+      div.appendChild(img);
+    } else if (url && rec.kind === "video") {
+      var vid = document.createElement("video");
+      vid.src = url;
+      vid.controls = true;
+      vid.playsInline = true;
+      div.appendChild(vid);
+    } else if (url && rec.kind === "audio") {
+      var aud = document.createElement("audio");
+      aud.src = url;
+      aud.controls = true;
+      div.appendChild(aud);
+    } else {
+      var icon = document.createElement("div");
+      icon.className = "meta";
+      icon.textContent = "[" + (rec.kind || "file").toUpperCase() + "]";
+      div.appendChild(icon);
+    }
+
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = (rec.originalName || rec.name) + " | " + Math.round((rec.size || 0) / 1024) + "KB";
+    div.appendChild(meta);
+
+    if (rec.textPreview) {
+      var pre = document.createElement("div");
+      pre.className = "meta";
+      pre.textContent = rec.textPreview.slice(0, 160);
+      div.appendChild(pre);
+    }
+
+    var del = document.createElement("div");
+    del.className = "del";
+    del.textContent = "x";
+    del.onclick = function () {
+      if (url) URL.revokeObjectURL(url);
+      div.remove();
+      evs = evs.filter(function (v) { return v !== rec; });
+    };
+    div.appendChild(del);
+    rightEl.appendChild(div);
+  }
+
+  async function addEvidence(file, raw, metaOverride) {
+    var type = file.type || "";
+    var fname = file.name || "file";
+    var isImg = /^image\//.test(type) || /\.(jpg|jpeg|png|webp|gif|heic)$/i.test(fname);
+    var isVid = /^video\//.test(type) || /\.(mp4|webm|mov|mkv)$/i.test(fname);
+    var isAud = /^audio\//.test(type) || /\.(mp3|wav|ogg|m4a|aac|opus)$/i.test(fname);
+    var kind = isImg ? "img" : (isVid ? "video" : (isAud ? "audio" : "file"));
+
+    var rec = {
+      name: (metaOverride && metaOverride.name) || safeName(file, kind),
+      originalName: (metaOverride && metaOverride.originalName) || fname,
+      data: raw,
+      size: raw.length,
+      ts: (metaOverride && metaOverride.ts) || trueNowMs(),
+      gps: (metaOverride && metaOverride.gps !== undefined) ? metaOverride.gps : (curGpsVal || ""),
+      hdg: (metaOverride && metaOverride.hdg !== undefined) ? metaOverride.hdg : currentBearingStr(),
+      sha: (metaOverride && metaOverride.sha) || await sha256Bytes(raw),
+      kind: kind,
+      isImage: isImg
+    };
+
+    var url = "";
+    if (isImg) {
+      try {
+        var bitmap = await createImageBitmap(file);
+        var w = bitmap.width, h = bitmap.height, max = 1024;
+        if (w >= h && w > max) { h = Math.round(h * max / w); w = max; }
+        else if (h > max) { w = Math.round(w * max / h); h = max; }
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, w, h);
+        if (bitmap.close) bitmap.close();
+        var blob = await new Promise(function (res) { canvas.toBlob(res, "image/jpeg", 0.62); });
+        if (blob) rec.thumbB64 = u8ToBase64(new Uint8Array(await blob.arrayBuffer()));
+        url = URL.createObjectURL(file);
+      } catch (err) {
+        rec.isImage = false;
+        rec.kind = "file";
+        logMsg("Image preview skipped: " + err.message);
+      }
+    } else if (isVid || isAud) {
+      url = URL.createObjectURL(file);
+    } else {
+      try {
+        rec.textPreview = new TextDecoder().decode(raw.subarray(0, 500));
+      } catch (e) {
+        rec.textPreview = "";
+      }
+    }
+
+    rec.url = url;
+    evs.push(rec);
+    cardFor(rec, url);
+    logMsg("Attached " + rec.originalName + " [" + rec.sha.slice(0, 10) + "]");
+  }
+
+  // =========================================================================
+  // MODULE 6: BINARY CRC-32 ZIP ENGINE & FULL MANIFEST RESTORATION
+  // =========================================================================
+  var crcTable = null;
+  function makeCRC() {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  }
+
+  function crc32(data) {
+    if (!crcTable) crcTable = makeCRC();
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < data.length; i++) c = crcTable[(c ^ data[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function u16(n) { return Uint8Array.of(n & 255, (n >>> 8) & 255); }
+  function u32(n) { return Uint8Array.of(n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255); }
+
+  function cat(parts) {
+    var n = 0;
+    for (var i = 0; i < parts.length; i++) n += parts[i].length;
+    var out = new Uint8Array(n);
+    var o = 0;
+    for (var j = 0; j < parts.length; j++) { out.set(parts[j], o); o += parts[j].length; }
+    return out;
+  }
+
+  function makeZip(files) {
+    var locals = [];
+    var centrals = [];
+    var offset = 0;
+    var now = new Date(trueNowMs());
+    var dosTime = ((now.getHours() & 0x1f) << 11) | ((now.getMinutes() & 0x3f) << 5) | ((now.getSeconds() >> 1) & 0x1f);
+    var dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7f) << 9) | (((now.getMonth() + 1) & 0x0f) << 5) | (now.getDate() & 0x1f);
+
+    for (var i = 0; i < files.length; i++) {
+      var name = new TextEncoder().encode(files[i].name);
+      var data = files[i].data;
+      var crc = crc32(data);
+      var local = cat([
+        u32(0x04034b50), u16(20), u16(0), u16(0), u16(dosTime), u16(dosDate),
+        u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0),
+        name, data
+      ]);
+      locals.push(local);
+      centrals.push(cat([
+        u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(dosTime), u16(dosDate),
+        u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0),
+        u16(0), u16(0), u16(0), u32(0), u32(offset), name
+      ]));
+      offset += local.length;
+    }
+    var central = cat(centrals);
+    var end = cat([
+      u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length),
+      u32(central.length), u32(offset), u16(0)
+    ]);
+    return cat(locals.concat([central, end]));
+  }
+
+  async function inflateRaw(u8) {
+    if (typeof DecompressionStream !== "function") throw new Error("DecompressionStream unsupported");
+    var ds = new DecompressionStream("deflate-raw");
+    var w = ds.writable.getWriter();
+    await w.write(u8);
+    await w.close();
+    return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+  }
+
+  async function deflateRaw(u8) {
+    if (typeof CompressionStream !== "function") throw new Error("CompressionStream unsupported");
+    var cs = new CompressionStream("deflate-raw");
+    var w = cs.writable.getWriter();
+    await w.write(u8);
+    await w.close();
+    return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  }
+
+  async function loadZip(u8) {
+    var e = -1;
+    var min = Math.max(0, u8.length - 22 - 65535);
+    for (var i = u8.length - 22; i >= min; i--) {
+      if (u8[i] === 0x50 && u8[i + 1] === 0x4B && u8[i + 2] === 0x05 && u8[i + 3] === 0x06) {
+        e = i;
+        break;
+      }
+    }
+    if (e < 0) throw new Error("Not a valid ZIP archive");
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var count = dv.getUint16(e + 10, true);
+    var off = dv.getUint32(e + 16, true);
+    var out = [];
+    for (var n = 0; n < count; n++) {
+      if (off + 46 > u8.length || dv.getUint32(off, true) !== 0x02014b50) break;
+      var method = dv.getUint16(off + 10, true);
+      var compSize = dv.getUint32(off + 20, true);
+      var nameLen = dv.getUint16(off + 28, true);
+      var extraLen = dv.getUint16(off + 30, true);
+      var commentLen = dv.getUint16(off + 32, true);
+      var localOff = dv.getUint32(off + 42, true);
+      var name = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + nameLen));
+      if (localOff + 30 > u8.length) throw new Error("Corrupt local header");
+      var lName = dv.getUint16(localOff + 26, true);
+      var lExtra = dv.getUint16(localOff + 28, true);
+      var start = localOff + 30 + lName + lExtra;
+      if (start + compSize > u8.length) throw new Error("Truncated entry: " + name);
+      var data = u8.slice(start, start + compSize);
+      if (method === 8) data = await inflateRaw(data);
+      else if (method !== 0) throw new Error("Unsupported ZIP method " + method);
+      out.push({ name: name, data: data });
+      off += 46 + nameLen + extraLen + commentLen;
+    }
+    return out;
+  }
+
+  async function handleFiles(list) {
+    for (var i = 0; i < list.length; i++) {
+      var file = list[i];
+      if (file.size > 15 * 1024 * 1024) {
+        logMsg("Skipped >15MB file: " + file.name);
+        continue;
+      }
+      var raw = new Uint8Array(await file.arrayBuffer());
+      if (/\.zip$/i.test(file.name)) {
+        try {
+          var entries = await loadZip(raw);
+          var man = null;
+          var fileMap = {};
+          for (var j = 0; j < entries.length; j++) {
+            if (/(^|\/)manifest\.json$/i.test(entries[j].name)) {
+              man = JSON.parse(new TextDecoder().decode(entries[j].data));
+            } else if (/^evidence\//i.test(entries[j].name) && !/\/$/.test(entries[j].name)) {
+              fileMap[entries[j].name] = entries[j].data;
+            }
+          }
+
+          if (man && man.chainStr && man.hash) {
+            var got = await sha256Str(man.chainStr);
+            logMsg(got === man.hash ? "ZIP SEAL VERIFIED (" + man.hash.slice(0, 12) + ")" : "ZIP HASH MISMATCH");
+            if (man.gps) curGpsVal = man.gps;
+
+            if (Array.isArray(man.items)) {
+              dropHint();
+              items = [];
+              chainEl.innerHTML = "";
+              for (var m = 0; m < man.items.length; m++) {
+                var it = man.items[m];
+                items.push(it);
+                paintNote(it);
+                if (it.tx && !it.tx.sig_b && it.tx.from_pub !== nodePubB64) {
+                  renderIncomingTxCard(it.tx);
+                }
+              }
+              safeSetItem("see_chain", JSON.stringify(items));
+            }
+
+            evs = [];
+            rightEl.innerHTML = "";
+            var manifestFiles = Array.isArray(man.files) ? man.files : [];
+            for (var fIdx = 0; fIdx < manifestFiles.length; fIdx++) {
+              var mf = manifestFiles[fIdx];
+              var fData = fileMap[mf.name];
+              if (!fData) continue;
+              var origName = mf.originalName || mf.name.split("/").pop();
+              var blob = new Blob([fData]);
+              var fObj = new File([blob], origName);
+              await addEvidence(fObj, fData, {
+                name: mf.name,
+                originalName: origName,
+                ts: mf.ts,
+                gps: mf.gps || "",
+                hdg: mf.hdg || "",
+                sha: mf.sha
+              });
+            }
+
+            safeSetItem("see_mint_parent", man.prev || "GENESIS");
+            safeSetItem("see_last_hash", man.hash);
+            safeSetItem("see_last_chain", man.chainStr);
+            safeSetItem("see_prev", man.hash);
+            logMsg("Full manifest restored (prev=" + String(man.prev || "GENESIS").slice(0, 10) + ")");
+          } else {
+            logMsg("ZIP lacks sealed manifest.json; importing raw evidence files");
+            for (var k in fileMap) {
+              var rawData = fileMap[k];
+              var baseN = k.split("/").pop();
+              await addEvidence(new File([new Blob([rawData])], baseN), rawData);
+            }
+          }
+        } catch (err) {
+          logMsg("ZIP import error: " + err.message);
+        }
+        continue;
+      }
+      await addEvidence(file, raw);
+    }
+  }
+
+  // =========================================================================
+  // MODULE 7: TIMELINE DOCUMENT & ZIP MINTING
+  // =========================================================================
+  function timelineDoc(hash, parent) {
+    var g = goldOf(hash);
+    var title = (items[0] && items[0].t || "S.E.E. Archive").slice(0, 80);
+    var from = items[0] ? formatLocalDateTimecode(items[0].ts) + " (" + formatUtcTimecode(items[0].ts) + ")" : "";
+    var to = items.length ? formatLocalDateTimecode(items[items.length - 1].ts) + " (" + formatUtcTimecode(items[items.length - 1].ts) + ")" : "";
+    var pics = evs.map(function (e) {
+      var img = "";
+      if (e.isImage && e.thumbB64 && /^[A-Za-z0-9+/=]+$/.test(e.thumbB64)) {
+        img = '<img alt="" src="data:image/jpeg;base64,' + e.thumbB64 + '">';
+      }
+      var prev = e.textPreview ? "<pre>" + esc(e.textPreview.slice(0, 500)) + "</pre>" : "";
+      return "<figure><figcaption><b>" + esc(e.originalName || e.name) + "</b><br>SHA-256: " + esc(e.sha || "") + "<br>GPS: " + esc(e.gps || "none") + " | HDG: " + esc(e.hdg || "none") + "</figcaption>" + img + prev + "</figure>";
+    }).join("");
+
+    var notes = items.map(function (i) {
+      var txHtml = "";
+      if (i.tx) {
+        txHtml = "<div style='background:#e6f4ea;border-left:4px solid #198754;padding:6px;margin-top:4px;'>" +
+          "<b>SOLAR DAY EXCHANGE:</b> " + esc(i.tx.amount) + " Solar Days (" + esc(Number(i.tx.amount).toFixed(4)) + " g Au parity)<br>" +
+          "From: " + esc((i.tx.from_pub || "").slice(0, 18)) + "... | SigA: " + (i.tx.sig_a ? "SIGNED" : "NONE") + "<br>" +
+          "To: " + esc((i.tx.to_pub || "PENDING").slice(0, 18)) + "... | SigB: " + (i.tx.sig_b ? "CO-SIGNED" : "PENDING") +
+          "</div>";
+      }
+      return "<div style='border-bottom:1px solid #ddd;padding:8px 0;'><b>#" + esc(i.seq) + " " + esc(i.t) + "</b><br>" +
+        "<small>Local: " + esc(formatLocalDateTimecode(i.ts)) + " | UTC: " + esc(formatUtcTimecode(i.ts)) + " | GPS: " + esc(i.gps || "none") + " | HDG: " + esc(i.hdg || "none") + "</small>" +
+        txHtml + "</div>";
+    }).join("");
+
+    return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" +
+      esc(title) + "</title><style>body{margin:0;font-family:system-ui,sans-serif;background:#f5f7fa;color:#111}header{background:#3b5998;color:#fff;padding:14px}main{padding:14px;max-width:780px;margin:auto}img{max-width:100%;height:auto;border-radius:6px}figure{background:#fff;padding:10px;border-radius:8px;border:1px solid #ddd;margin:12px 0}pre{overflow-wrap:anywhere;white-space:pre-wrap;background:#f0f0f0;padding:8px}</style></head><body>" +
+      "<header><h2 style='margin:0'>" + esc(title) + "</h2><small>" + esc(VER) + " &middot; Sovereign Evidence Engine</small></header>" +
+      "<main><p><b>Window:</b> " + esc(from) + " &rarr; " + esc(to) + "<br>" +
+      "<b>Location:</b> " + esc(curGpsVal || "none") + " | <b>Bearing:</b> " + esc(currentBearingStr() || "none") + "<br>" +
+      "<b>SHA-256 Seal:</b> <code>" + esc(hash) + "</code><br>" +
+      "<b>Prev Hash:</b> <code>" + esc(parent) + "</code><br>" +
+      "<b>Gold Assay (SHA-256):</b> " + esc(g.assayGrams) + " g Au (" + g.pct + "% first-byte purity)<br>" +
+      "<b>Solar Parity Standard:</b> 1.0 Solar Day = 86,400s = 1.0000 g Au (999.9)</p>" +
+      "<h3>Evidence Media</h3>" + (pics || "<p>No binary attachments.</p>") +
+      "<h3>Chronological Ledger</h3>" + notes +
+      "<hr><p><b>M0=0 &middot; k1m=0 &middot; AGPL-3.0 &middot; VERI SUMUS</b></p></main></body></html>";
+  }
+
+  async function mint(isAirGapProposal) {
+    if (!items.length && !evs.length) {
+      alert("Add a note or media file first.");
+      return;
+    }
+    var parent = safeGetItem("see_prev", "GENESIS");
+    var chainStr = buildCanonicalChainStr(parent);
+    var hash = await sha256Str(chainStr);
+    var html = timelineDoc(hash, parent);
+
+    var manifestObj = {
+      ver: VER,
+      hash: hash,
+      prev: parent,
+      chainStr: chainStr,
+      gps: curGpsVal || "",
+      hdg: currentBearingStr(),
+      nodePub: nodePubB64,
+      items: items,
+      files: evs.map(function (e) {
+        return {
+          name: e.name,
+          originalName: e.originalName,
+          sha: e.sha,
+          size: e.size,
+          ts: e.ts,
+          gps: e.gps,
+          hdg: e.hdg
+        };
+      })
+    };
+
+    var files = [
+      { name: "index.html", data: new TextEncoder().encode(html) },
+      { name: "manifest.json", data: new TextEncoder().encode(JSON.stringify(manifestObj, null, 2)) },
+      { name: "SEIGNIORAGE.txt", data: new TextEncoder().encode("k1m=0\nM0=0\nPEG=1_SOLAR_DAY_86400S\nAGPL-3.0\nVERI SUMUS\n") }
+    ];
+    for (var i = 0; i < evs.length; i++) {
+      files.push({ name: evs[i].name, data: evs[i].data });
+    }
+
+    var zip = new Blob([makeZip(files)], { type: "application/zip" });
+    var prefix = isAirGapProposal ? "SEE-TX-" : "SEE-";
+    var name = prefix + hash.slice(0, 4).toUpperCase() + "-" + trueNowMs() + ".zip";
+    var file = new File([zip], name, { type: "application/zip" });
+
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: name });
+      } else {
+        throw new Error("Share sheet unavailable");
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        logMsg("Share cancelled");
+        return;
+      }
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(zip);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    safeSetItem("see_mint_parent", parent);
+    safeSetItem("see_last_hash", hash);
+    safeSetItem("see_last_chain", chainStr);
+    safeSetItem("see_prev", hash);
+
+    var htmlUrl = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    var row = document.createElement("div");
+    row.className = "item";
+    var link = document.createElement("a");
+    link.href = htmlUrl;
+    link.target = "_blank";
+    link.textContent = "OPEN MINTED TIMELINE (" + name + ")";
+    row.appendChild(link);
+    var line = document.createElement("div");
+    line.className = "hash-line";
+    line.textContent = "SHA-256: " + hash;
+    row.appendChild(line);
+    chainEl.appendChild(row);
+    logMsg("Minted " + name + " -> " + hash.slice(0, 16) + "...");
+  }
+
+  async function generateHash() {
+    var parent = safeGetItem("see_prev", "GENESIS");
+    var h = await sha256Str(buildCanonicalChainStr(parent));
+    var g = goldOf(h);
+    logMsg("PREVIEW: " + h + " | Assay: " + g.assayGrams + "g Au");
+    var div = document.createElement("div");
+    div.className = "item";
+    div.textContent = "PREVIEW HASH: " + h + " (" + g.assayGrams + "g Au assay)";
+    chainEl.appendChild(div);
+  }
+
+  async function verifyHash() {
+    var stored = safeGetItem("see_last_hash", "");
+    if (!stored) {
+      logMsg("No minted hash recorded yet.");
+      return;
+    }
+    var parent = safeGetItem("see_mint_parent", "GENESIS");
+    var h = await sha256Str(buildCanonicalChainStr(parent));
+    logMsg(h === stored ? "SCREEN MATCHES LAST MINT" : "SCREEN DOES NOT MATCH LAST MINT");
+    logMsg("Computed: " + h);
+  }
+
+  // =========================================================================
+  // MODULE 8: 4-TIER OFFLINE ANDROID <-> IOS WEBRTC MESH & CO-SIGNING
+  // =========================================================================
+  var peers = new Map();
+  var seenMsgIds = new Set();
+  var activePendingPc = null;
+  var activePendingId = null;
+
+  function updateRoomButton() {
+    var openCount = 0;
+    peers.forEach(function (p) {
+      if (p.dc && p.dc.readyState === "open") openCount++;
+    });
+    document.getElementById("roomBtn").textContent = "ROOM (" + openCount + ")";
+    updateTelemetryBar();
+  }
+
+  async function broadcastMesh(obj) {
+    var rawStr = JSON.stringify(obj);
+    var msgId = await sha256Str(rawStr);
+    seenMsgIds.add(msgId);
+    var packet = JSON.stringify({ id: msgId, payload: obj });
+    var sent = 0;
+    peers.forEach(function (p) {
+      if (p.dc && p.dc.readyState === "open") {
+        p.dc.send(packet);
+        sent++;
+      }
+    });
+    return sent;
+  }
+
+  function renderIncomingTxCard(tx) {
+    var box = document.getElementById("incomingTxBox");
+    box.innerHTML = "";
+    var card = document.createElement("div");
+    card.className = "tx-card";
+    card.innerHTML = "<b>INCOMING SOLAR DAY PROPOSAL</b><br>" +
+      "Amount: <b>" + esc(tx.amount) + " Solar Days</b> (" + esc(tx.memo) + ")<br>" +
+      "From: " + esc((tx.from_pub || "").slice(0, 18)) + "...<br>" +
+      "UTC: " + esc(formatUtcTimecode(tx.ts_utc)) + " | GPS: " + esc(tx.gps || "none") + "<br>";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn add";
+    btn.style.marginTop = "6px";
+    btn.textContent = "CO-SIGN & SETTLE RECEIPT";
+    btn.onclick = async function () {
+      var corePayload = JSON.stringify({
+        protocol: tx.protocol,
+        seq: tx.seq,
+        solar_day: tx.solar_day,
+        ts_utc: tx.ts_utc,
+        gps: tx.gps,
+        hdg: tx.hdg,
+        unit: tx.unit,
+        amount: tx.amount,
+        memo: tx.memo,
+        from_pub: tx.from_pub,
+        from_prev: tx.from_prev
+      });
+      var validA = await verifySignature(tx.from_pub, tx.sig_a, corePayload);
+      if (!validA && tx.from_pub) {
+        logMsg("WARNING: Sender signature verification failed!");
+      }
+      tx.to_pub = nodePubB64;
+      tx.to_prev = safeGetItem("see_prev", "GENESIS");
+      var fullPayload = corePayload + "|" + tx.sig_a + "|" + tx.to_pub + "|" + tx.to_prev;
+      tx.sig_b = await signPayload(fullPayload);
+
+      await addNote("CO-SIGNED +" + tx.amount + " Solar Days: " + tx.memo, { tx: tx });
+      await broadcastMesh({ type: "tx_cosigned", tx: tx });
+      box.innerHTML = "";
+      logMsg("Co-signed Solar Day receipt & broadcast settlement!");
+    };
+    card.appendChild(btn);
+    box.appendChild(card);
+    openTS();
+  }
+
+  function wireDataChannel(peerId, ch) {
+    ch.onopen = function () {
+      logMsg("Peer [" + peerId + "] DataChannel OPEN");
+      updateRoomButton();
+      ch.send(JSON.stringify({
+        id: "hello-" + peerId + "-" + trueNowMs(),
+        payload: { type: "hello", pub: nodePubB64, ver: VER }
+      }));
+    };
+    ch.onmessage = async function (ev) {
+      var raw = String(ev.data || "");
+      try {
+        var env = JSON.parse(raw);
+        if (env && env.id && env.payload) {
+          if (seenMsgIds.has(env.id)) return;
+          seenMsgIds.add(env.id);
+
+          peers.forEach(function (other, otherId) {
+            if (otherId !== peerId && other.dc && other.dc.readyState === "open") {
+              other.dc.send(raw);
+            }
+          });
+
+          var p = env.payload;
+          if (p.type === "hello") {
+            var entry = peers.get(peerId);
+            if (entry) entry.pubKey = p.pub || "";
+            logMsg("Peer [" + peerId + "] identified (" + (p.pub || "anon").slice(0, 12) + "...)");
+          } else if (p.type === "chat") {
+            await addNote("[peer:" + peerId.slice(0, 4) + "] " + String(p.t || ""));
+          } else if (p.type === "tx_proposal" && p.tx) {
+            logMsg("Received Solar Day proposal from peer [" + peerId + "]");
+            renderIncomingTxCard(p.tx);
+          } else if (p.type === "tx_cosigned" && p.tx) {
+            for (var i = items.length - 1; i >= 0; i--) {
+              if (items[i].tx && items[i].tx.sig_a === p.tx.sig_a) {
+                items[i].tx = p.tx;
+                break;
+              }
+            }
+            chainEl.innerHTML = "";
+            items.forEach(paintNote);
+            safeSetItem("see_chain", JSON.stringify(items));
+            logMsg("Peer co-signed Solar Day settlement! Ready to MINT dual receipt.");
+          }
+          return;
+        }
+      } catch (e) {}
+      await addNote("[peer] " + raw);
+    };
+    ch.onclose = function () {
+      logMsg("Peer [" + peerId + "] disconnected");
+      peers.delete(peerId);
+      updateRoomButton();
+    };
+  }
+
+  function createPeerConnection(peerId) {
+    var conn = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    var entry = { pc: conn, dc: null, pubKey: "" };
+    peers.set(peerId, entry);
+
+    conn.oniceconnectionstatechange = function () {
+      logMsg("Peer [" + peerId + "] ICE: " + conn.iceConnectionState);
+      if (conn.iceConnectionState === "disconnected" || conn.iceConnectionState === "failed" || conn.iceConnectionState === "closed") {
+        peers.delete(peerId);
+        updateRoomButton();
+      }
+    };
+    return entry;
+  }
+
+  function waitIceWithDiagnostics(conn) {
+    return new Promise(function (res) {
+      var hasHost = false;
+      var hasSrflx = false;
+      var hasMdns = false;
+
+      conn.onicecandidate = function (ev) {
+        if (ev.candidate && ev.candidate.candidate) {
+          var c = ev.candidate.candidate;
+          if (c.indexOf("typ host") >= 0) hasHost = true;
+          if (c.indexOf("typ srflx") >= 0) hasSrflx = true;
+          if (c.indexOf(".local") >= 0) hasMdns = true;
+        }
+      };
+
+      function finish() {
+        logMsg("ICE Gather: host=" + hasHost + ", srflx(STUN)=" + hasSrflx + ", .local(mDNS)=" + hasMdns);
+        if (!hasSrflx && hasMdns) {
+          logMsg("TIP: Offline mDNS detected. Tap '1. UNLOCK LAN IP' if Android<->iOS fails to connect.");
+        }
+        res();
+      }
+
+      if (conn.iceGatheringState === "complete") return finish();
+      var timer = setTimeout(finish, 3500);
+      conn.addEventListener("icegatheringstatechange", function () {
+        if (conn.iceGatheringState === "complete") {
+          clearTimeout(timer);
+          finish();
+        }
+      });
+    });
+  }
+
+  async function unlockLocalLanIp() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      logMsg("getUserMedia unavailable in this browser context");
+      return;
+    }
+    try {
+      var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      logMsg("LAN IP Unlocked (mDNS obfuscation lifted for offline hotspot/router)");
+    } catch (err) {
+      logMsg("LAN Unlock denied/unavailable: " + err.message);
+    }
+  }
+
+  async function compressToken(obj) {
+    var jsonBytes = new TextEncoder().encode(JSON.stringify(obj));
+    var zipped = await deflateRaw(jsonBytes);
+    return b64UrlEncode(zipped);
+  }
+
+  async function decompressToken(tokenStr) {
+    var raw = b64UrlDecode(tokenStr);
+    var unzipped = await inflateRaw(raw);
+    return JSON.parse(new TextDecoder().decode(unzipped));
+  }
+
+  function cleanSdp(s) {
+    var t = String(s || "").trim().replace(/^(OFFER|ANSWER):\s*/i, "");
+    t = t.replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/\n/g, "\r\n");
+    if (!/\r\n$/.test(t)) t += "\r\n";
+    return t;
+  }
+
+  function buildShareUrl(kind, token) {
+    var base = window.location.href.split("#")[0];
+    return base + "#" + kind + "=" + token;
+  }
+
+  async function createRoom() {
+    var peerId = "p" + Math.random().toString(36).slice(2, 7);
+    var entry = createPeerConnection(peerId);
+    entry.dc = entry.pc.createDataChannel("see-mesh");
+    wireDataChannel(peerId, entry.dc);
+
+    var offer = await entry.pc.createOffer();
+    await entry.pc.setLocalDescription(offer);
+    await waitIceWithDiagnostics(entry.pc);
+
+    activePendingPc = entry.pc;
+    activePendingId = peerId;
+
+    var token = await compressToken({ t: "offer", sdp: entry.pc.localDescription.sdp });
+    var shareUrl = buildShareUrl("offer", token);
+    document.getElementById("sdpOut").value = shareUrl;
+    logMsg("Offer ready (" + shareUrl.length + " chars). Share via QR, WhatsApp link, or Copy.");
+  }
+
+  async function parseInputSignal(rawInput) {
+    var str = String(rawInput || "").trim();
+    var hashMatch = /#(offer|answer)=([A-Za-z0-9\-_]+)/.exec(str);
+    if (hashMatch) {
+      return await decompressToken(hashMatch[2]);
+    }
+    if (/^[A-Za-z0-9\-_]{40,}$/.test(str) && str.indexOf("v=0") < 0) {
+      return await decompressToken(str);
+    }
+    return { t: null, sdp: cleanSdp(str) };
+  }
+
+  async function joinRoom() {
+    var rawIn = document.getElementById("sdpIn").value;
+    if (!rawIn.trim()) {
+      logMsg("Paste an Offer link/token first.");
+      return;
+    }
+    var parsed = await parseInputSignal(rawIn);
+    var sdp = cleanSdp(parsed.sdp);
+    if (sdp.indexOf("v=0") < 0) {
+      logMsg("Invalid Offer SDP");
+      return;
+    }
+
+    var peerId = "p" + Math.random().toString(36).slice(2, 7);
+    var entry = createPeerConnection(peerId);
+    entry.pc.ondatachannel = function (e) {
+      entry.dc = e.channel;
+      wireDataChannel(peerId, entry.dc);
+    };
+
+    await entry.pc.setRemoteDescription({ type: "offer", sdp: sdp });
+    var answer = await entry.pc.createAnswer();
+    await entry.pc.setLocalDescription(answer);
+    await waitIceWithDiagnostics(entry.pc);
+
+    var token = await compressToken({ t: "answer", sdp: entry.pc.localDescription.sdp });
+    var shareUrl = buildShareUrl("answer", token);
+    document.getElementById("sdpOut").value = shareUrl;
+    logMsg("Answer ready (" + shareUrl.length + " chars). Send back via QR or link.");
+  }
+
+  async function acceptAnswer() {
+    var rawIn = document.getElementById("sdpIn").value;
+    if (!activePendingPc) {
+      logMsg("Tap '2. CREATE OFFER' first.");
+      return;
+    }
+    if (!rawIn.trim()) {
+      logMsg("Paste the peer's Answer link/token first.");
+      return;
+    }
+    var parsed = await parseInputSignal(rawIn);
+    var sdp = cleanSdp(parsed.sdp);
+    if (sdp.indexOf("v=0") < 0) {
+      logMsg("Invalid Answer SDP");
+      return;
+    }
+    await activePendingPc.setRemoteDescription({ type: "answer", sdp: sdp });
+    logMsg("Answer accepted for [" + activePendingId + "] - establishing P2P link...");
+    activePendingPc = null;
+  }
+
+  async function sendPeer() {
+    var inp = document.getElementById("inp");
+    var text = inp.value.trim();
+    if (!text) return;
+    var count = await broadcastMesh({ type: "chat", t: text, gps: curGpsVal || "", hdg: currentBearingStr() });
+    if (count === 0) {
+      logMsg("No open mesh peers (note saved locally)");
+    } else {
+      logMsg("Broadcast to " + count + " peer(s)");
+    }
+    await addNote("[me] " + text);
+    inp.value = "";
+  }
+
+  // =========================================================================
+  // MODULE 9: ZERO-DEPENDENCY QR GENERATOR & OPTICAL CAMERA SCANNER
+  // =========================================================================
+  var QRGen = (function () {
+    var EXP = new Uint8Array(512);
+    var LOG = new Uint8Array(256);
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      EXP[i] = x;
+      LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+
+    function gfMul(a, b) {
+      return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+    }
+
+    function rsGenPoly(deg) {
+      var poly = [1];
+      for (var i = 0; i < deg; i++) {
+        var next = new Array(poly.length + 1).fill(0);
+        for (var j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], EXP[i]);
+        }
+        poly = next;
+      }
+      return poly;
+    }
+
+    function rsEncode(data, ecLen) {
+      var gen = rsGenPoly(ecLen);
+      var res = new Array(data.length + ecLen).fill(0);
+      for (var i = 0; i < data.length; i++) res[i] = data[i];
+      for (var i = 0; i < data.length; i++) {
+        var coef = res[i];
+        if (coef !== 0) {
+          for (var j = 0; j < gen.length; j++) {
+            res[i + j] ^= gfMul(gen[j], coef);
+          }
+        }
+      }
+      return res.slice(data.length);
+    }
+
+    var VERS = [
+      [1, 19, 7, 1], [2, 34, 10, 1], [3, 55, 15, 1], [4, 80, 20, 1],
+      [5, 108, 26, 1], [6, 136, 18, 2], [7, 156, 20, 2], [8, 194, 24, 2],
+      [9, 232, 30, 2], [10, 274, 18, 4], [11, 324, 20, 4], [12, 370, 24, 4],
+      [13, 428, 26, 4], [14, 461, 30, 4], [15, 523, 22, 6], [16, 589, 24, 6],
+      [17, 647, 28, 6], [18, 721, 30, 6], [19, 795, 28, 7], [20, 861, 28, 8]
+    ];
+
+    function makeMatrix(text) {
+      var bytes = new TextEncoder().encode(text);
+      var spec = null;
+      for (var i = 0; i < VERS.length; i++) {
+        var headerBytes = VERS[i][0] >= 10 ? 3 : 2;
+        if (bytes.length + headerBytes <= VERS[i][1]) {
+          spec = VERS[i];
+          break;
+        }
+      }
+      if (!spec) throw new Error("Token too large for QR (" + bytes.length + " bytes); use SHARE LINK or COPY");
+      var ver = spec[0], dataCap = spec[1], ecPerBlock = spec[2], blocks = spec[3];
+      var size = ver * 4 + 17;
+
+      var bits = [];
+      function pushBits(val, len) {
+        for (var b = len - 1; b >= 0; b--) bits.push((val >>> b) & 1);
+      }
+      pushBits(4, 4);
+      pushBits(bytes.length, ver >= 10 ? 16 : 8);
+      for (var i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+      pushBits(0, Math.min(4, dataCap * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      var codewords = [];
+      for (var i = 0; i < bits.length; i += 8) {
+        var cw = 0;
+        for (var b = 0; b < 8; b++) cw = (cw << 1) | bits[i + b];
+        codewords.push(cw);
+      }
+      var pad = [0xec, 0x11], pIdx = 0;
+      while (codewords.length < dataCap) {
+        codewords.push(pad[pIdx++ % 2]);
+      }
+
+      var shortBlockLen = Math.floor(dataCap / blocks);
+      var numLongBlocks = dataCap % blocks;
+      var dataBlocks = [], ecBlocks = [], ptr = 0;
+      for (var b = 0; b < blocks; b++) {
+        var len = shortBlockLen + (b >= blocks - numLongBlocks ? 1 : 0);
+        var blk = codewords.slice(ptr, ptr + len);
+        ptr += len;
+        dataBlocks.push(blk);
+        ecBlocks.push(rsEncode(blk, ecPerBlock));
+      }
+
+      var finalStream = [];
+      for (var i = 0; i < shortBlockLen + 1; i++) {
+        for (var b = 0; b < blocks; b++) {
+          if (i < dataBlocks[b].length) finalStream.push(dataBlocks[b][i]);
+        }
+      }
+      for (var i = 0; i < ecPerBlock; i++) {
+        for (var b = 0; b < blocks; b++) finalStream.push(ecBlocks[b][i]);
+      }
+
+      var mod = Array.from({ length: size }, function () { return new Int8Array(size); });
+      var res = Array.from({ length: size }, function () { return new Uint8Array(size); });
+
+      function setFunc(r, c, dark) {
+        if (r >= 0 && r < size && c >= 0 && c < size) {
+          mod[r][c] = dark ? 1 : -1;
+          res[r][c] = 1;
+        }
+      }
+
+      function drawFinder(r0, c0) {
+        for (var r = -1; r <= 7; r++) {
+          for (var c = -1; c <= 7; c++) {
+            var inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            var border = r === 0 || r === 6 || c === 0 || c === 6;
+            var center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            setFunc(r0 + r, c0 + c, inBox && (border || center));
+          }
+        }
+      }
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      for (var i = 8; i < size - 8; i++) {
+        setFunc(6, i, i % 2 === 0);
+        setFunc(i, 6, i % 2 === 0);
+      }
+
+      if (ver >= 2) {
+        var step = Math.floor((size - 13) / Math.floor(ver / 7 + 1));
+        if (step % 2 === 1) step++;
+        var pos = [6];
+        for (var p = size - 7; p > 6; p -= step) pos.splice(1, 0, p);
+        for (var a = 0; a < pos.length; a++) {
+          for (var b = 0; b < pos.length; b++) {
+            if ((a === 0 && b === 0) || (a === 0 && b === pos.length - 1) || (a === pos.length - 1 && b === 0)) continue;
+            var r0 = pos[a], c0 = pos[b];
+            for (var dr = -2; dr <= 2; dr++) {
+              for (var dc = -2; dc <= 2; dc++) {
+                setFunc(r0 + dr, c0 + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+              }
+            }
+          }
+        }
+      }
+
+      for (var i = 0; i < 9; i++) {
+        if (i !== 6) { setFunc(8, i, false); setFunc(i, 8, false); }
+      }
+      for (var i = 0; i < 8; i++) {
+        setFunc(8, size - 1 - i, false);
+        setFunc(size - 1 - i, 8, false);
+      }
+      setFunc(size - 8, 8, true);
+
+      var bitIdx = 0;
+      var totalBits = finalStream.length * 8;
+      var up = true;
+      for (var right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (var stepR = 0; stepR < size; stepR++) {
+          var r = up ? (size - 1 - stepR) : stepR;
+          for (var dx = 0; dx < 2; dx++) {
+            var c = right - dx;
+            if (!res[r][c]) {
+              var bit = 0;
+              if (bitIdx < totalBits) {
+                bit = (finalStream[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+                bitIdx++;
+              }
+              if ((r + c) % 2 === 0) bit ^= 1;
+              mod[r][c] = bit ? 1 : -1;
+            }
+          }
+        }
+        up = !up;
+      }
+
+      var fmt = 0x77c4;
+      for (var i = 0; i < 15; i++) {
+        var bVal = ((fmt >>> i) & 1) === 1;
+        if (i < 6) mod[i][8] = bVal ? 1 : -1;
+        else if (i < 8) mod[i + 1][8] = bVal ? 1 : -1;
+        else mod[size - 15 + i][8] = bVal ? 1 : -1;
+
+        if (i < 8) mod[8][size - 1 - i] = bVal ? 1 : -1;
+        else if (i < 9) mod[8][15 - i] = bVal ? 1 : -1;
+        else mod[8][14 - i] = bVal ? 1 : -1;
+      }
+      return mod;
+    }
+
+    function drawToCanvas(canvas, text) {
+      var mod = makeMatrix(text);
+      var n = mod.length;
+      var scale = Math.max(3, Math.floor(260 / (n + 8)));
+      canvas.width = (n + 8) * scale;
+      canvas.height = (n + 8) * scale;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#000000";
+      for (var r = 0; r < n; r++) {
+        for (var c = 0; c < n; c++) {
+          if (mod[r][c] === 1) {
+            ctx.fillRect((c + 4) * scale, (r + 4) * scale, scale, scale);
+          }
+        }
+      }
+    }
+
+    return { drawToCanvas: drawToCanvas };
+  })();
+
+  var scanStream = null;
+  var scanTimer = null;
+
+  function stopQrScanner() {
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    if (scanStream) {
+      scanStream.getTracks().forEach(function (t) { t.stop(); });
+      scanStream = null;
+    }
+    document.getElementById("scanWrap").style.display = "none";
+  }
+
+  async function startQrScanner() {
+    var wrap = document.getElementById("scanWrap");
+    var vid = document.getElementById("scanVid");
+    var status = document.getElementById("scanStatus");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      logMsg("Camera API unavailable (requires HTTPS or localhost)");
+      return;
+    }
+    try {
+      scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      vid.srcObject = scanStream;
+      await vid.play();
+      wrap.style.display = "flex";
+
+      if ("BarcodeDetector" in window) {
+        var detector = new BarcodeDetector({ formats: ["qr_code"] });
+        status.textContent = "Native BarcodeDetector active - aim at peer QR...";
+        scanTimer = setInterval(async function () {
+          try {
+            var codes = await detector.detect(vid);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              var val = codes[0].rawValue;
+              stopQrScanner();
+              document.getElementById("sdpIn").value = val;
+              logMsg("QR scanned (" + val.length + " chars)!");
+              if (val.indexOf("#offer=") >= 0) await joinRoom();
+              else if (val.indexOf("#answer=") >= 0 && activePendingPc) await acceptAnswer();
+            }
+          } catch (e) {}
+        }, 350);
+      } else {
+        status.textContent = "iOS/Legacy Safari: use native Camera app to scan peer QR, then tap link or paste token below.";
+        logMsg("BarcodeDetector unsupported on this browser; use iOS Camera app QR reader.");
+      }
+    } catch (err) {
+      logMsg("Camera error: " + err.message);
+    }
+  }
+
+  // =========================================================================
+  // MODULE 10: SPLITTER, BOOT & EVENT WIRING
+  // =========================================================================
+  function openTS() { document.getElementById("ts").style.display = "block"; }
+
+  function bindSplitter() {
+    var sp = document.getElementById("splitter");
+    var left = document.getElementById("left");
+    var right = document.getElementById("right");
+    var main = document.querySelector("main");
+    var drag = false;
+
+    function moveTo(clientX) {
+      var rect = main.getBoundingClientRect();
+      var pos = clientX - rect.left;
+      if (pos < 72) pos = 72;
+      if (pos > rect.width - 72) pos = rect.width - 72;
+      left.style.flex = "0 0 " + pos + "px";
+      right.style.flex = "0 0 " + (rect.width - pos - 12) + "px";
+    }
+
+    sp.addEventListener("pointerdown", function (e) {
+      drag = true;
+      try { sp.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    });
+    sp.addEventListener("pointermove", function (e) { if (drag) moveTo(e.clientX); });
+    sp.addEventListener("pointerup", function () { drag = false; });
+    sp.addEventListener("pointercancel", function () { drag = false; });
+    sp.addEventListener("touchstart", function (e) { drag = true; e.preventDefault(); }, { passive: false });
+    sp.addEventListener("touchmove", function (e) {
+      if (!drag) return;
+      e.preventDefault();
+      moveTo(e.touches[0].clientX);
+    }, { passive: false });
+    sp.addEventListener("touchend", function () { drag = false; });
+  }
+
+  async function checkUrlHashHandshake() {
+    var h = window.location.hash || "";
+    var m = /^#(offer|answer)=([A-Za-z0-9\-_]+)/.exec(h);
+    if (!m) return;
+    var kind = m[1];
+    document.getElementById("sdpIn").value = window.location.href;
+    openTS();
+    logMsg("Detected #" + kind + " in URL hash!");
+    try {
+      if (kind === "offer") {
+        await joinRoom();
+      } else if (kind === "answer" && activePendingPc) {
+        await acceptAnswer();
+      }
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    } catch (err) {
+      logMsg("Auto-handshake error: " + err.message);
+    }
+  }
+
+  async function boot() {
+    ["clock", "bottomBar", "splitter", "left", "right", "mint", "inp", "chain"].forEach(function (id) {
+      if (!document.getElementById(id)) throw new Error("Missing #" + id);
+    });
+
+    tickClock();
+    reAnchorClock(clockOffsetMs, false);
+    syncUtc();
+    window.addEventListener("online", syncUtc);
+
+    await initNodeIdentity();
+
+    if (safeGetItem("see_ver", "") !== VER) {
+      safeSetItem("see_ver", VER);
+      logMsg("Upgraded to " + VER + " (hash chain preserved)");
+    }
+
+    try {
+      var saved = JSON.parse(safeGetItem("see_chain", "[]"));
+      if (Array.isArray(saved) && saved.length > 0) {
+        saved.forEach(function (it, idx) {
+          if (!it || !it.t) return;
+          var norm = {
+            seq: Number(it.seq) || (idx + 1),
+            t: String(it.t),
+            ts: Number(it.ts) || trueNowMs(),
+            gps: String(it.gps || ""),
+            hdg: String(it.hdg || ""),
+            tx: it.tx || null
+          };
+          items.push(norm);
+          paintNote(norm);
+        });
+        dropHint();
+      }
+    } catch (e) {
+      logMsg("Note restore warning: " + e.message);
+    }
+
+    if (safeGetItem("see_light", "0") === "1") {
+      light = true;
+      document.documentElement.classList.add("light");
+    }
+
+    document.getElementById("sw").onclick = function () {
+      light = !light;
+      document.documentElement.classList.toggle("light", light);
+      safeSetItem("see_light", light ? "1" : "0");
+    };
+
+    document.getElementById("clockWrap").onclick = openTS;
+    document.getElementById("roomBtn").onclick = openTS;
+    document.getElementById("tsClose").onclick = function () {
+      stopQrScanner();
+      document.getElementById("ts").style.display = "none";
+    };
+
+    document.getElementById("wipe").onclick = function () {
+      if (!confirm("Wipe notes and media on screen? (Your last minted hash anchor stays intact.)")) return;
+      evs.forEach(function (e) { if (e.url) URL.revokeObjectURL(e.url); });
+      items = [];
+      evs = [];
+      chainEl.innerHTML = "";
+      rightEl.innerHTML = "";
+      localStorage.removeItem("see_chain");
+      logMsg("Screen wiped; chain anchor preserved.");
+    };
+
+    document.getElementById("pruneNotes").onclick = function () {
+      if (items.length <= 1) {
+        logMsg("Nothing to prune.");
+        return;
+      }
+      var last = items[items.length - 1];
+      items = [last];
+      chainEl.innerHTML = "";
+      paintNote(last);
+      safeSetItem("see_chain", JSON.stringify(items));
+      logMsg("Pruned older on-screen notes to free storage; chain anchor intact.");
+    };
+
+    document.getElementById("full").onclick = function () {
+      var el = document.documentElement;
+      var active = document.fullscreenElement || document.webkitFullscreenElement;
+      try {
+        if (active) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else {
+          var fn = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (fn) fn.call(el);
+        }
+      } catch (err) {
+        logMsg("Fullscreen: " + err.message);
+      }
+    };
+
+    async function submitInputNote() {
+      var inp = document.getElementById("inp");
+      var v = inp.value.trim();
+      if (!v) return;
+      var cleanText = v.charAt(0) === ">" ? v.slice(1).trim() : v;
+      inp.value = "";
+      await addNote(cleanText);
+    }
+
+    document.getElementById("inp").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitInputNote();
+      }
+    });
+    document.getElementById("addBtn").onclick = submitInputNote;
+
+    document.getElementById("fi").addEventListener("change", function (e) {
+      if (e.target.files && e.target.files.length) {
+        handleFiles(e.target.files).catch(function (err) { logMsg(err.message); });
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("tsOpen").onclick = function () {
+      var inp = document.createElement("input");
+      inp.type = "file";
+      inp.multiple = true;
+      inp.accept = "*/*";
+      inp.onchange = function () {
+        if (inp.files.length) handleFiles(inp.files).catch(function (err) { logMsg(err.message); });
+      };
+      inp.click();
+    };
+
+    document.getElementById("tsGps").onclick = enableGps;
+    document.getElementById("gpsLine").addEventListener("click", function () {
+      if (!gpsActive) enableGps();
+      if (!compassActive) enableCompass();
+    });
+    document.getElementById("tsCompass").onclick = enableCompass;
+    document.getElementById("tsSyncUtc").onclick = syncUtc;
+
+    document.getElementById("tsBlob").onclick = function () {
+      var url = URL.createObjectURL(new Blob([document.documentElement.outerHTML], { type: "text/html" }));
+      var w = window.open(url, "_blank");
+      logMsg(w ? "Standalone blob tab opened" : "Popup blocked by browser");
+    };
+
+    document.getElementById("mint").onclick = function () {
+      mint(false).catch(function (err) { alert("MINT: " + err.message); logMsg("MINT: " + err.message); });
+    };
+    document.getElementById("exportProposalBtn").onclick = function () {
+      mint(true).catch(function (err) { logMsg("Air-gap export: " + err.message); });
+    };
+    document.getElementById("genHash").onclick = function () {
+      generateHash().catch(function (err) { logMsg(err.message); });
+    };
+    document.getElementById("verifyHash").onclick = function () {
+      verifyHash().catch(function (err) { logMsg(err.message); });
+    };
+
+    document.getElementById("unlockLanBtn").onclick = unlockLocalLanIp;
+    document.getElementById("createRoom").onclick = function () {
+      createRoom().catch(function (err) { logMsg("Create room: " + err.message); });
+    };
+    document.getElementById("joinRoom").onclick = function () {
+      joinRoom().catch(function (err) { logMsg("Join room: " + err.message); });
+    };
+    document.getElementById("acceptAnswer").onclick = function () {
+      acceptAnswer().catch(function (err) { logMsg("Accept answer: " + err.message); });
+    };
+    document.getElementById("sendPeerBtn").onclick = sendPeer;
+
+    document.getElementById("showQrBtn").onclick = function () {
+      var val = document.getElementById("sdpOut").value.trim();
+      if (!val) {
+        logMsg("Generate an Offer or Answer first.");
+        return;
+      }
+      try {
+        QRGen.drawToCanvas(document.getElementById("qrCanvas"), val);
+        document.getElementById("qrLabel").textContent = val.slice(0, 48) + "... (" + val.length + " chars)";
+        document.getElementById("qrWrap").style.display = "flex";
+      } catch (err) {
+        logMsg("QR error: " + err.message);
+      }
+    };
+    document.getElementById("closeQrBtn").onclick = function () {
+      document.getElementById("qrWrap").style.display = "none";
+    };
+
+    document.getElementById("scanQrBtn").onclick = startQrScanner;
+    document.getElementById("stopScanBtn").onclick = stopQrScanner;
+
+    document.getElementById("shareTokenBtn").onclick = async function () {
+      var val = document.getElementById("sdpOut").value.trim();
+      if (!val) {
+        logMsg("Generate an Offer or Answer first.");
+        return;
+      }
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "s.e.e. Mesh Invite", text: val });
+          logMsg("Shared via system sheet");
+        } else {
+          throw new Error("navigator.share unavailable");
+        }
+      } catch (err) {
+        if (err && err.name !== "AbortError") logMsg("Share fallback: tap COPY TOKEN");
+      }
+    };
+
+    document.getElementById("copySdp").onclick = async function () {
+      var box = document.getElementById("sdpOut");
+      if (!box.value) return;
+      try {
+        await navigator.clipboard.writeText(box.value);
+        logMsg("Token copied to clipboard");
+      } catch (err) {
+        box.focus();
+        box.select();
+        document.execCommand("copy");
+        logMsg("Token selected & copied");
+      }
+    };
+
+    bindSplitter();
+    window.addEventListener("hashchange", checkUrlHashHandshake);
+    await checkUrlHashHandshake();
+    logMsg("Boot complete: " + VER + " (M0=0 | k1m=0 | AGPL-3.0)");
+  }
+
+  boot().catch(function (err) {
+    alert("BOOT ERROR: " + err.message);
+  });
+})();
+</script>
+</body>
+</html>
+<!-- END see-0.0.28 -->
