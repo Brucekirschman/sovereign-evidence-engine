@@ -1023,11 +1023,19 @@ a { color: #7ab6ff; }
       }
       updateTelemetryBar();
     }
-    navigator.geolocation.getCurrentPosition(
+        navigator.geolocation.getCurrentPosition(
       apply,
-      function (err) { logMsg(t("gpsErr", err.message)); },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      function (err) {
+        logMsg(t("gpsErr", err.message));
+        navigator.geolocation.getCurrentPosition(
+          apply,
+          function (err2) { logMsg(t("gpsErr", err2.message)); },
+          { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
+        );
+      },
+      { enableHighAccuracy: true, timeout: 25000, maximumAge: 60000 }
     );
+
     if (watchId !== null) navigator.geolocation.clearWatch(watchId);
     watchId = navigator.geolocation.watchPosition(
       apply,
